@@ -1,0 +1,84 @@
+key_fields:
+  - trade_id
+
+required_fields:
+  - trade_id
+  - book
+  - portfolio
+  - currency
+  - product_type
+  - trade_status
+  - position
+  - price
+  - cash_flow
+  - pnl
+  - delta
+  - var_95
+  - regulatory_status
+  - eod_status
+  - as_of_time
+
+strip_fields:
+  - trade_id
+  - book
+  - portfolio
+  - currency
+  - product_type
+  - trade_status
+  - regulatory_status
+  - eod_status
+
+uppercase_fields:
+  - trade_id
+  - book
+  - portfolio
+  - currency
+  - product_type
+  - trade_status
+  - regulatory_status
+  - eod_status
+
+timestamp_fields:
+  - as_of_time
+
+exact_fields:
+  - book
+  - portfolio
+  - currency
+  - product_type
+  - trade_status
+  - regulatory_status
+  - eod_status
+
+numeric_fields:
+  position:
+    atol: 0
+    rtol: 0
+
+  price:
+    atol: 0.01
+    rtol: 0.000001
+
+  cash_flow:
+    atol: 0.01
+    rtol: 0.000001
+
+  pnl:
+    atol: 1.0
+    rtol: 0.00001
+
+  delta:
+    atol: 0.0001
+    rtol: 0.00001
+
+  var_95:
+    atol: 1.0
+    rtol: 0.00001
+
+blocking_categories:
+  - duplicate_trade
+  - missing_trade
+  - required_null
+  - exact_field_mismatch
+  - numeric_tolerance_failure
+  - aggregate_reconciliation_failure
