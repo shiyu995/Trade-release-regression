@@ -53,3 +53,31 @@ jobs:
             path: |
                 coverage.xml
                 junit.xml
+  package:
+    name: package
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build release bundle
+        run: |
+          mkdir -p release
+          python -m zipfile -c release/trade-regression.zip trade_regression comparison_rules.yaml requirements.txt
+
+      - name: Verify release bundle
+        run: python -m zipfile -l release/trade-regression.zip
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle-${{ github.sha }}
+          path: release/trade-regression.zip
+          if-no-files-found: error
