@@ -38,7 +38,7 @@ def test_exact_comparator():
         rules
     )
 
-    assert len(result) == 5
+    assert len(result) == 999
 
     target_rows = result.loc[
         (result["trade_id"] == "T1005")
