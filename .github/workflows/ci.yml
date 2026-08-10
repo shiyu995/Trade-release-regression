@@ -67,13 +67,34 @@ jobs:
         with:
           python-version: "3.12"
 
+
       - name: Build release bundle
         run: |
+          test -d trade_regression
+          test -f config/comparison_rules.yaml
+          test -f requirements.txt
+
           mkdir -p release
-          python -m zipfile -c release/trade-regression.zip trade_regression comparison_rules.yaml requirements.txt
+          python -m zipfile -c release/trade-regression.zip trade_regression config/comparison_rules.yaml requirements.txt
+    #   - name: Build release bundle
+    #     run: |
+    #       mkdir -p release
+    #       python -m zipfile -c release/trade-regression.zip trade_regression comparison_rules.yaml requirements.txt
+
+    #   - name: Verify release bundle
+    #     run: python -m zipfile -l release/trade-regression.zip
 
       - name: Verify release bundle
-        run: python -m zipfile -l release/trade-regression.zip
+        run: |
+          python -m zipfile -l release/trade-regression.zip
+
+          mkdir -p release/verify
+          python -m zipfile -e release/trade-regression.zip release/verify
+
+          test -d release/verify/trade_regression
+          test -f release/verify/config/comparison_rules.yaml
+          test -f release/verify/requirements.txt
+
 
       - name: Upload release bundle
         uses: actions/upload-artifact@v4
@@ -108,10 +129,22 @@ jobs:
           test -f release/trade-regression.zip
           python -m zipfile -l release/trade-regression.zip
 
-      - name: Extract release bundle
+    #   - name: Extract release bundle
+    #     run: |
+    #       mkdir -p deployed/dev
+    #       python -m zipfile -e release/trade-regression.zip deployed/dev
+
+      - name: Extract and verify release bundle
         run: |
           mkdir -p deployed/dev
           python -m zipfile -e release/trade-regression.zip deployed/dev
+
+          find deployed/dev -maxdepth 3 -type f -print
+
+          test -d deployed/dev/trade_regression
+          test -f deployed/dev/config/comparison_rules.yaml
+          test -f deployed/dev/requirements.txt
+
 
       - name: Install release dependencies
         run: python -m pip install -r deployed/dev/requirements.txt
