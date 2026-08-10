@@ -154,6 +154,6 @@ jobs:
         run: >
           python -c
           "from trade_regression.loader import load_comparison_rules;
-          rules = load_comparison_rules('comparison_rules.yaml');
+          rules = load_comparison_rules('config/comparison_rules.yaml');
           assert 'key_fields' in rules;
           print('DEV smoke validation passed')"
