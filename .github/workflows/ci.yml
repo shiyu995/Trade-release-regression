@@ -81,3 +81,46 @@ jobs:
           name: release-bundle-${{ github.sha }}
           path: release/trade-regression.zip
           if-no-files-found: error
+          
+  deploy-dev:
+    name: deploy-dev
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    environment:
+      name: DEV
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download release bundle
+        uses: actions/download-artifact@v5
+        with:
+          name: release-bundle-${{ github.sha }}
+          path: release
+
+      - name: Verify downloaded artifact
+        run: |
+          test -f release/trade-regression.zip
+          python -m zipfile -l release/trade-regression.zip
+
+      - name: Extract release bundle
+        run: |
+          mkdir -p deployed/dev
+          python -m zipfile -e release/trade-regression.zip deployed/dev
+
+      - name: Install release dependencies
+        run: python -m pip install -r deployed/dev/requirements.txt
+
+      - name: Run DEV smoke validation
+        working-directory: deployed/dev
+        run: >
+          python -c
+          "from trade_regression.loader import load_comparison_rules;
+          rules = load_comparison_rules('comparison_rules.yaml');
+          assert 'key_fields' in rules;
+          print('DEV smoke validation passed')"
