@@ -75,7 +75,7 @@ jobs:
           test -f requirements.txt
 
           mkdir -p release
-          python -m zipfile -c release/trade-regression.zip trade_regression config/comparison_rules.yaml requirements.txt
+          python -m zipfile -c release/trade-regression.zip trade_regression config requirements.txt
     #   - name: Build release bundle
     #     run: |
     #       mkdir -p release
